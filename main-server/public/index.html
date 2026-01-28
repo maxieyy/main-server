@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Storage Dashboard - Admin Panel</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>🎬 MediaHub</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-view="overview">
+                    <span class="icon">📊</span>
+                    <span>Overview</span>
+                </a>
+                <a href="#" class="nav-item" data-view="servers">
+                    <span class="icon">🖥️</span>
+                    <span>VPS Servers</span>
+                </a>
+                <a href="#" class="nav-item" data-view="media">
+                    <span class="icon">📁</span>
+                    <span>Media Library</span>
+                </a>
+                <a href="#" class="nav-item" data-view="migration">
+                    <span class="icon">🔄</span>
+                    <span>Migrations</span>
+                </a>
+                <a href="#" class="nav-item" data-view="upload">
+                    <span class="icon">⬆️</span>
+                    <span>Upload</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1 id="page-title">Dashboard Overview</h1>
+                <div class="header-actions">
+                    <button class="btn-refresh" onclick="refreshData()">
+                        <span>🔄</span> Refresh
+                    </button>
+                    <div class="api-status">
+                        <span class="status-indicator" id="api-status"></span>
+                        <span id="api-status-text">Checking...</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Overview View -->
+                <div id="view-overview" class="view active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">🖥️</div>
+                            <div class="stat-info">
+                                <div class="stat-label">Total Servers</div>
+                                <div class="stat-value" id="stat-total-servers">-</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-info">
+                                <div class="stat-label">Healthy Servers</div>
+                                <div class="stat-value" id="stat-healthy-servers">-</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">💾</div>
+                            <div class="stat-info">
+                                <div class="stat-label">Total Storage</div>
+                                <div class="stat-value" id="stat-total-storage">-</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-info">
+                                <div class="stat-label">Storage Used</div>
+                                <div class="stat-value" id="stat-used-storage">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3>VPS Servers Status</h3>
+                    <div id="servers-overview" class="servers-grid"></div>
+                </div>
+
+                <!-- Servers View -->
+                <div id="view-servers" class="view">
+                    <div class="view-header">
+                        <button class="btn-primary" onclick="showAddServerModal()">
+                            ➕ Add New Server
+                        </button>
+                    </div>
+                    <div id="servers-list" class="servers-grid"></div>
+                </div>
+
+                <!-- Media Library View -->
+                <div id="view-media" class="view">
+                    <div class="view-header">
+                        <div class="search-box">
+                            <input type="text" id="media-search" placeholder="Search media files...">
+                            <button onclick="searchMedia()">🔍 Search</button>
+                        </div>
+                        <select id="media-filter-type" onchange="filterMedia()">
+                            <option value="">All Types</option>
+                            <option value="video">Videos</option>
+                            <option value="audio">Audio</option>
+                            <option value="document">Documents</option>
+                        </select>
+                    </div>
+                    <div id="media-list" class="media-grid"></div>
+                </div>
+
+                <!-- Migration View -->
+                <div id="view-migration" class="view">
+                    <div class="view-header">
+                        <button class="btn-primary" onclick="showMigrationModal()">
+                            🚀 Start Migration
+                        </button>
+                    </div>
+                    <div id="migration-list" class="migration-list"></div>
+                </div>
+
+                <!-- Upload View -->
+                <div id="view-upload" class="view">
+                    <div class="upload-container">
+                        <div class="upload-box" id="upload-box">
+                            <div class="upload-icon">📤</div>
+                            <h3>Upload Media File</h3>
+                            <p>Drag and drop files here or click to browse</p>
+                            <input type="file" id="file-input" accept="video/*,audio/*,.pdf,.doc,.docx,.txt" style="display: none;">
+                            <button class="btn-primary" onclick="document.getElementById('file-input').click()">
+                                Choose File
+                            </button>
+                        </div>
+                        
+                        <div class="upload-form" id="upload-form" style="display: none;">
+                            <h3>File Details</h3>
+                            <div class="form-group">
+                                <label>Title</label>
+                                <input type="text" id="upload-title" placeholder="Enter title">
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="upload-description" placeholder="Enter description" rows="4"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Tags (comma-separated)</label>
+                                <input type="text" id="upload-tags" placeholder="e.g., training, tutorial, demo">
+                            </div>
+                            <div class="upload-progress" id="upload-progress" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progress-fill"></div>
+                                </div>
+                                <div class="progress-text" id="progress-text">0%</div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn-secondary" onclick="cancelUpload()">Cancel</button>
+                                <button class="btn-primary" onclick="uploadFile()">Upload</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Server Modal -->
+    <div id="modal-add-server" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New VPS Server</h3>
+                <button class="modal-close" onclick="closeModal('modal-add-server')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Server Name</label>
+                    <input type="text" id="new-server-name" placeholder="e.g., Storage Server 4">
+                </div>
+                <div class="form-group">
+                    <label>IP Address</label>
+                    <input type="text" id="new-server-ip" placeholder="e.g., 156.251.65.xxx">
+                </div>
+                <div class="form-group">
+                    <label>Subdomain</label>
+                    <input type="text" id="new-server-subdomain" placeholder="e.g., server4.devmaxwell.site">
+                </div>
+                <div class="form-group">
+                    <label>Total Storage (GB)</label>
+                    <input type="number" id="new-server-storage" value="40">
+                </div>
+                <div class="form-group">
+                    <label>Expiry Date</label>
+                    <input type="date" id="new-server-expiry">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modal-add-server')">Cancel</button>
+                <button class="btn-primary" onclick="addServer()">Add Server</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Migration Modal -->
+    <div id="modal-migration" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Start Data Migration</h3>
+                <button class="modal-close" onclick="closeModal('modal-migration')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Source Server</label>
+                    <select id="migration-source"></select>
+                </div>
+                <div class="form-group">
+                    <label>Target Server</label>
+                    <select id="migration-target"></select>
+                </div>
+                <div class="migration-warning">
+                    ⚠️ This will copy all files from the source server to the target server. Large migrations may take time.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modal-migration')">Cancel</button>
+                <button class="btn-primary" onclick="startMigration()">Start Migration</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
